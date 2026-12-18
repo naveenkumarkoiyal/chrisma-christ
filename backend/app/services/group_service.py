@@ -87,8 +87,6 @@ def _to_group_detail(db: Session, group: Group, membership: GroupMember) -> Grou
         is_locked=group.is_locked,
         member_count=member_count,
         my_role=membership.role,
-        budget_limit=group.budget_limit,
-        currency=group.currency,
         exchange_date=group.exchange_date,
         shuffled_at=group.shuffled_at,
         created_at=group.created_at,
@@ -105,8 +103,6 @@ def create_group(db: Session, current_user: User, payload: CreateGroupRequest) -
         owner_id=current_user.id,
         status=GroupStatus.OPEN,
         is_locked=False,
-        budget_limit=payload.budget_limit,
-        currency=payload.currency.upper(),
         exchange_date=payload.exchange_date,
     )
     db.add(group)
@@ -157,8 +153,6 @@ def list_user_groups(db: Session, current_user: User) -> list[GroupSummaryOut]:
                 is_locked=group.is_locked,
                 member_count=member_count,
                 my_role=membership.role,
-                budget_limit=group.budget_limit,
-                currency=group.currency,
                 exchange_date=group.exchange_date,
                 shuffled_at=group.shuffled_at,
                 created_at=group.created_at,
@@ -184,9 +178,7 @@ def update_group(
 
     updates = payload.model_dump(exclude_unset=True)
     for field, value in updates.items():
-        if field == "currency" and isinstance(value, str):
-            value = value.upper()
-        elif isinstance(value, str):
+        if isinstance(value, str):
             value = value.strip()
         setattr(group, field, value)
 

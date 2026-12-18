@@ -1,5 +1,9 @@
 """Phase 2 tests: Authentication, Sessions, Password Recovery, Groups, and Invitations."""
 
+from types import SimpleNamespace
+import pytest
+
+from app.core import email_validation
 from tests.conftest import register_and_login
 
 
@@ -77,14 +81,16 @@ def test_group_management_invitations_and_access_control(client):
     _, h_member = register_and_login(client, "arun@example.com", "Arun")
     _, h_outsider = register_and_login(client, "outsider@example.com", "Outsider")
 
-    # Create group
+    # Create group (no budget/currency money fields)
     created = client.post(
         "/api/v1/groups",
         headers=h_owner,
-        json={"name": "Chennai Christmas 2026", "budget_limit": 1500, "currency": "INR"},
+        json={"name": "Holiday Exchange 2026"},
     )
     assert created.status_code == 201
     group = created.json()
+    assert "budget_limit" not in group
+    assert "currency" not in group
     group_id = group["id"]
     invite_code = group["active_invite_code"]
     assert invite_code and len(invite_code) == 8
@@ -127,3 +133,52 @@ def test_group_management_invitations_and_access_control(client):
     left = client.delete(f"/api/v1/groups/{group_id}/leave", headers=h_member)
     assert left.status_code == 204
     assert client.get(f"/api/v1/groups/{group_id}", headers=h_member).status_code == 403
+
+
+@pytest.mark.parametrize(
+    "bad_email",
+    [
+        "user@test.com",
+        "user@dummy.com",
+        "user@fake.com",
+        "user@mailinator.com",
+        "user@sub.mailinator.com",
+        "user@yopmail.com",
+        "user@tempmail.com",
+        "user@domain.invalid",
+        "user@myhost.local",
+    ],
+)
+def test_dummy_and_disposable_emails_rejected_on_register(client, bad_email):
+    res = client.post(
+        "/api/v1/auth/register",
+        json={"email": bad_email, "password": "ValidPassword2026!", "display_name": "Tester"},
+    )
+    assert res.status_code == 422, res.text
+
+
+def test_validate_real_email_checks_dns_mx_and_reserved_domains(monkeypatch):
+    with pytest.raises(ValueError):
+        email_validation.validate_real_email(
+            "user@example.com", check_dns=False, allow_example_domain=False
+        )
+
+    def _fake_validate_no_mx(addr, check_deliverability=False, dns_resolver=None):
+        return SimpleNamespace(normalized=addr, domain="parked-no-mx.org", mx=[])
+
+    monkeypatch.setattr(email_validation, "validate_email", _fake_validate_no_mx)
+    with pytest.raises(ValueError, match="MX"):
+        email_validation.validate_real_email("user@parked-no-mx.org", check_dns=True)
+
+    def _fake_validate_with_mx(addr, check_deliverability=False, dns_resolver=None):
+        return SimpleNamespace(
+            normalized=addr,
+            domain="gmail.com",
+            mx=[(5, "gmail-smtp-in.l.google.com")],
+        )
+
+    monkeypatch.setattr(email_validation, "validate_email", _fake_validate_with_mx)
+    assert (
+        email_validation.validate_real_email("User.Name@gmail.com", check_dns=True)
+        == "user.name@gmail.com"
+    )

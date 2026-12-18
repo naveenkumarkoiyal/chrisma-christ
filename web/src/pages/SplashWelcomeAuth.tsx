@@ -122,6 +122,52 @@ export const WelcomeScreen: React.FC = () => {
   );
 };
 
+const BLOCKED_EMAIL_DOMAINS = new Set([
+  'example.com',
+  'example.org',
+  'example.net',
+  'test.com',
+  'test.org',
+  'test.net',
+  'dummy.com',
+  'fake.com',
+  'fakemail.com',
+  'sample.com',
+  'invalid.com',
+  'localhost',
+  'domain.com',
+  'email.com',
+  'mailinator.com',
+  'guerrillamail.com',
+  '10minutemail.com',
+  'tempmail.com',
+  'temp-mail.org',
+  'yopmail.com',
+  'trashmail.com',
+  'throwawaymail.com',
+  'getnada.com',
+  'dispostable.com',
+  'mohmal.com',
+  'maildrop.cc',
+  'fakeinbox.com',
+]);
+
+function isBlockedDummyEmail(value: string): boolean {
+  const parts = value.trim().toLowerCase().split('@');
+  if (parts.length !== 2) return true;
+  const domain = parts[1];
+  if (!domain || !domain.includes('.')) return true;
+  if (['.test', '.example', '.invalid', '.local', '.localhost'].some((tld) => domain.endsWith(tld))) {
+    return true;
+  }
+  for (const blocked of BLOCKED_EMAIL_DOMAINS) {
+    if (domain === blocked || domain.endsWith(`.${blocked}`)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /* Screen 3: Login, Registration & Password Recovery */
 export const AuthScreen: React.FC = () => {
   const { login, register } = useAuth();
@@ -160,6 +206,11 @@ export const AuthScreen: React.FC = () => {
         await login(email, password);
         navigate('/dashboard', { replace: true });
       } else if (mode === 'register') {
+        if (isBlockedDummyEmail(email)) {
+          setError('Please enter your actual email address (dummy or disposable emails are not allowed).');
+          setBusy(false);
+          return;
+        }
         await register(email, password, displayName);
         navigate('/dashboard', { replace: true });
       } else if (resetStep === 'request') {
@@ -242,7 +293,7 @@ export const AuthScreen: React.FC = () => {
                 minLength={2}
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="e.g. Naveen"
+                placeholder="Enter your name"
                 className="mt-1 w-full rounded-xl border border-ivory-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-pine-700"
               />
             </div>
@@ -256,7 +307,7 @@ export const AuthScreen: React.FC = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder="your.name@gmail.com"
                 className="mt-1 w-full rounded-xl border border-ivory-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-pine-700"
               />
             </div>

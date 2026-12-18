@@ -177,10 +177,17 @@ async function request<T>(
   }
 
   if (!res.ok) {
-    const detail =
-      (parsed as { detail?: string } | null)?.detail ||
-      `Request failed (${res.status})`;
-    throw new ApiError(res.status, typeof detail === 'string' ? detail : JSON.stringify(detail));
+    const rawDetail = (parsed as { detail?: unknown } | null)?.detail;
+    let message = `Request failed (${res.status})`;
+    if (typeof rawDetail === 'string') {
+      message = rawDetail;
+    } else if (Array.isArray(rawDetail) && rawDetail.length > 0) {
+      const first = rawDetail[0] as { msg?: unknown };
+      message = typeof first?.msg === 'string' ? first.msg : JSON.stringify(rawDetail);
+    } else if (rawDetail) {
+      message = JSON.stringify(rawDetail);
+    }
+    throw new ApiError(res.status, message);
   }
 
   return parsed as T;
@@ -220,14 +227,12 @@ export const api = {
   createGroup: (payload: {
     name: string;
     description?: string;
-    budget_limit?: number;
-    currency?: string;
     exchange_date?: string;
   }) => request<GroupDetail>('/groups', { method: 'POST', body: JSON.stringify(payload) }),
   getGroup: (groupId: string) => request<GroupDetail>(`/groups/${groupId}`),
   updateGroup: (
     groupId: string,
-    payload: { name?: string; description?: string; budget_limit?: number; currency?: string },
+    payload: { name?: string; description?: string },
   ) => request<GroupDetail>(`/groups/${groupId}`, { method: 'PATCH', body: JSON.stringify(payload) }),
   listMembers: (groupId: string) => request<MemberSummary[]>(`/groups/${groupId}/members`),
   createInvitation: (groupId: string, payload: { max_uses?: number; expires_in_hours?: number } = {}) =>

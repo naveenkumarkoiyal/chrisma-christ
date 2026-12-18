@@ -35,8 +35,6 @@ export interface GroupSummary {
   is_locked: boolean;
   member_count: number;
   my_role: MemberRole;
-  budget_limit: string | null;
-  currency: string;
   exchange_date: string | null;
   shuffled_at: string | null;
   created_at: string;

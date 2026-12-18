@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.email_validation import validate_real_email
 from app.core.security import (
     create_access_token,
     generate_opaque_token,
@@ -47,7 +48,19 @@ def _issue_token_pair(db: Session, user: User) -> tuple[str, str]:
 
 
 def register_user(db: Session, payload: RegisterRequest) -> AuthTokenResponse:
-    normalized_email = payload.email.strip().lower()
+    settings = get_settings()
+    try:
+        normalized_email = validate_real_email(
+            payload.email,
+            check_dns=(settings.app_env != "test"),
+            allow_example_domain=(settings.app_env == "test"),
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+
     existing = db.scalar(select(User).where(func.lower(User.email) == normalized_email))
     if existing:
         raise HTTPException(

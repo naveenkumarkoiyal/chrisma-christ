@@ -119,11 +119,6 @@ export const HomeDashboardPage: React.FC = () => {
                   <span className="inline-flex items-center gap-1.5">
                     <Users className="h-4 w-4 text-pine-700" /> {g.member_count} participants
                   </span>
-                  {g.budget_limit && (
-                    <span className="font-semibold text-pine-900">
-                      {g.currency} {g.budget_limit}
-                    </span>
-                  )}
                 </div>
               </Link>
             ))}
@@ -173,8 +168,6 @@ export const CreateGroupPage: React.FC = () => {
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [budget, setBudget] = useState('');
-  const [currency, setCurrency] = useState('INR');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -186,8 +179,6 @@ export const CreateGroupPage: React.FC = () => {
       const created = await api.createGroup({
         name,
         description: description || undefined,
-        budget_limit: budget ? Number(budget) : undefined,
-        currency,
       });
       navigate(`/groups/${created.id}`);
     } catch (err) {
@@ -214,7 +205,7 @@ export const CreateGroupPage: React.FC = () => {
             minLength={2}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Chennai Christmas 2026"
+            placeholder="e.g. Holiday Gift Exchange 2026"
             className="mt-1 w-full rounded-xl border border-ivory-200 px-3.5 py-2.5 text-sm outline-none focus:border-pine-700"
           />
         </div>
@@ -228,31 +219,6 @@ export const CreateGroupPage: React.FC = () => {
             placeholder="Gift theme, exchange venue, or wrap notes..."
             className="mt-1 w-full rounded-xl border border-ivory-200 px-3.5 py-2.5 text-sm outline-none focus:border-pine-700"
           />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-pine-900">Budget Limit</label>
-            <input
-              type="number"
-              min="1"
-              step="any"
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              placeholder="1500"
-              className="mt-1 w-full rounded-xl border border-ivory-200 px-3.5 py-2.5 text-sm outline-none focus:border-pine-700"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-pine-900">Currency</label>
-            <input
-              type="text"
-              maxLength={10}
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-              className="mt-1 w-full rounded-xl border border-ivory-200 px-3.5 py-2.5 text-sm outline-none focus:border-pine-700"
-            />
-          </div>
         </div>
 
         <button

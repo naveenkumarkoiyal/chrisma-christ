@@ -1,7 +1,6 @@
 """Pydantic schemas for group management and invitations."""
 
 from datetime import datetime
-from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import GroupStatus, MemberRole
@@ -10,16 +9,12 @@ from app.models.enums import GroupStatus, MemberRole
 class CreateGroupRequest(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     description: str | None = Field(default=None, max_length=1000)
-    budget_limit: Decimal | None = Field(default=None, gt=0)
-    currency: str = Field(default="INR", min_length=3, max_length=10)
     exchange_date: datetime | None = None
 
 
 class UpdateGroupRequest(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=120)
     description: str | None = Field(default=None, max_length=1000)
-    budget_limit: Decimal | None = Field(default=None, gt=0)
-    currency: str | None = Field(default=None, min_length=3, max_length=10)
     exchange_date: datetime | None = None
 
 
@@ -63,8 +58,6 @@ class GroupSummaryOut(BaseModel):
     is_locked: bool
     member_count: int
     my_role: MemberRole
-    budget_limit: Decimal | None = None
-    currency: str
     exchange_date: datetime | None = None
     shuffled_at: datetime | None = None
     created_at: datetime
