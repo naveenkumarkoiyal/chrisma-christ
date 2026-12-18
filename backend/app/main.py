@@ -12,11 +12,13 @@ from app.core.rate_limit import RateLimitMiddleware
 
 
 def _resolve_web_dist_dir(configured_dir: str) -> Path | None:
+    file_path = Path(__file__).resolve()
+    backend_root = file_path.parents[1]
+    repo_root = file_path.parents[2]
     candidates = []
     if configured_dir:
         candidates.append(Path(configured_dir))
-    backend_root = Path(__file__).resolve().parents[2]
-    candidates.extend([backend_root / "web_dist", backend_root.parent / "web" / "dist"])
+    candidates.extend([backend_root / "web_dist", repo_root / "web" / "dist"])
     for path in candidates:
         resolved = path.resolve()
         if (resolved / "index.html").is_file():
@@ -50,7 +52,7 @@ def create_app(*, enable_rate_limit: bool = True) -> FastAPI:
 
     app.include_router(api_router, prefix=settings.api_v1_prefix)
 
-    bundled_web_dist = (Path(__file__).resolve().parents[2] / "web_dist" / "index.html").is_file()
+    bundled_web_dist = (Path(__file__).resolve().parents[1] / "web_dist" / "index.html").is_file()
     if settings.serve_web_dist or bundled_web_dist:
         dist_dir = _resolve_web_dist_dir(settings.web_dist_dir)
         if dist_dir is not None:

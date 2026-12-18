@@ -1,9 +1,11 @@
 """Tests for Render database URL normalization and single-service SPA serving."""
 
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from app.core.config import get_settings, normalize_database_url
-from app.main import create_app
+from app.main import _resolve_web_dist_dir, create_app
 
 
 def test_normalize_database_url_variants():
@@ -53,3 +55,17 @@ def test_serve_web_dist_serves_index_and_preserves_api_routes(tmp_path, monkeypa
             assert missing_api.status_code == 404
     finally:
         get_settings.cache_clear()
+
+
+def test_resolve_web_dist_dir_matches_docker_layout(tmp_path, monkeypatch):
+    fake_main = tmp_path / "app" / "main.py"
+    fake_main.parent.mkdir(parents=True)
+    fake_main.write_text("", encoding="utf-8")
+    web_dist = tmp_path / "web_dist"
+    web_dist.mkdir()
+    (web_dist / "index.html").write_text("<html></html>", encoding="utf-8")
+
+    import app.main as main_mod
+
+    monkeypatch.setattr(main_mod, "__file__", str(fake_main))
+    assert _resolve_web_dist_dir("") == web_dist.resolve()
