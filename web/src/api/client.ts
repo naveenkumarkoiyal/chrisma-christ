@@ -244,6 +244,8 @@ export const api = {
     request<GroupDetail>('/groups/join', { method: 'POST', body: JSON.stringify({ code }) }),
   leaveGroup: (groupId: string) =>
     request<void>(`/groups/${groupId}/leave`, { method: 'DELETE' }),
+  deleteGroup: (groupId: string) =>
+    request<void>(`/groups/${groupId}`, { method: 'DELETE' }),
 
   // Assignments
   validateShuffle: (groupId: string) =>

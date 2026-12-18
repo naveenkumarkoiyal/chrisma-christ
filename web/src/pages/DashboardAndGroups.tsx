@@ -11,6 +11,7 @@ import {
   Settings,
   Share2,
   Shuffle,
+  Trash2,
   UserPlus,
   Users,
 } from 'lucide-react';
@@ -286,6 +287,79 @@ export const JoinGroupPage: React.FC = () => {
   );
 };
 
+/* Shared owner-only Delete Group confirmation control */
+const DeleteGroupCard: React.FC<{ groupId: string; groupName: string }> = ({
+  groupId,
+  groupName,
+}) => {
+  const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleDelete = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.deleteGroup(groupId);
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Unable to delete group.');
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="rounded-3xl border border-crimson-500/30 bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="font-serif text-base font-bold text-crimson-700">Delete Group</h3>
+          <p className="mt-0.5 text-xs text-pine-900/70">
+            Permanently remove this exchange, its participants, assignments, and anonymous chats.
+          </p>
+        </div>
+        {!confirming && (
+          <button
+            type="button"
+            onClick={() => setConfirming(true)}
+            className="inline-flex items-center gap-2 rounded-2xl border border-crimson-500/40 bg-crimson-100/70 px-4 py-2 text-xs font-semibold text-crimson-700 transition hover:bg-crimson-600 hover:text-white"
+          >
+            <Trash2 className="h-4 w-4" /> Delete Group
+          </button>
+        )}
+      </div>
+
+      {error && <div className="mt-3 rounded-xl bg-crimson-100 p-2.5 text-xs text-crimson-700">{error}</div>}
+
+      {confirming && (
+        <div className="mt-4 rounded-2xl border border-crimson-500/30 bg-crimson-100/40 p-4">
+          <p className="text-xs font-medium text-pine-950">
+            Delete <span className="font-bold">{groupName}</span> permanently? This cannot be undone.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleDelete()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-crimson-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-crimson-500 disabled:opacity-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> {busy ? 'Deleting...' : 'Confirm Delete'}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setConfirming(false)}
+              className="rounded-xl border border-ivory-200 bg-white px-4 py-2 text-xs font-semibold text-pine-900 hover:bg-ivory-100"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 /* Screen 7: Group Details */
 export const GroupDetailsPage: React.FC = () => {
   const { groupId = '' } = useParams();
@@ -381,10 +455,16 @@ export const GroupDetailsPage: React.FC = () => {
           <Settings className="h-5 w-5 text-gold-600" />
           <div>
             <div className="text-sm font-semibold">Group Settings</div>
-            <div className="text-xs text-pine-900/65">Edit, reset, or leave</div>
+            <div className="text-xs text-pine-900/65">Edit, reset, delete, or leave</div>
           </div>
         </Link>
       </div>
+
+      {group.my_role === 'OWNER' && (
+        <div className="mt-6">
+          <DeleteGroupCard groupId={group.id} groupName={group.name} />
+        </div>
+      )}
     </AppShell>
   );
 };
@@ -657,6 +737,10 @@ export const GroupSettingsPage: React.FC = () => {
               Confirm Group Reset
             </button>
           </form>
+        )}
+
+        {isOwner && (
+          <DeleteGroupCard groupId={group.id} groupName={group.name} />
         )}
 
         {!isOwner && (

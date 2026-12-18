@@ -3,11 +3,13 @@
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.security import generate_invite_code
+from app.models.assignment import Assignment
+from app.models.chat import Conversation, Message
 from app.models.enums import GroupStatus, MemberRole, NotificationType
 from app.models.group import Group, GroupMember, Invitation
 from app.models.notification import Notification
@@ -329,4 +331,24 @@ def leave_group(db: Session, group_id: str, current_user: User) -> None:
         )
 
     db.delete(membership)
+    db.commit()
+
+
+def delete_group(db: Session, group_id: str, current_user: User) -> None:
+    """Owner-only permanent group deletion cleaning up all dependent records."""
+    group, _ = require_group_membership(db, group_id, current_user.id)
+    if group.owner_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the group owner can delete this group.",
+        )
+
+    conv_ids = select(Conversation.id).where(Conversation.group_id == group.id)
+    db.execute(delete(Message).where(Message.conversation_id.in_(conv_ids)))
+    db.execute(delete(Notification).where(Notification.group_id == group.id))
+    db.execute(delete(Conversation).where(Conversation.group_id == group.id))
+    db.execute(delete(Assignment).where(Assignment.group_id == group.id))
+    db.execute(delete(Invitation).where(Invitation.group_id == group.id))
+    db.execute(delete(GroupMember).where(GroupMember.group_id == group.id))
+    db.execute(delete(Group).where(Group.id == group.id))
     db.commit()

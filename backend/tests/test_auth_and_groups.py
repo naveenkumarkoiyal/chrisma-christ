@@ -2,8 +2,13 @@
 
 from types import SimpleNamespace
 import pytest
+from sqlalchemy import select
 
 from app.core import email_validation
+from app.models.assignment import Assignment
+from app.models.chat import Conversation, Message
+from app.models.group import Group, GroupMember, Invitation
+from app.models.notification import Notification
 from tests.conftest import register_and_login
 
 
@@ -182,3 +187,50 @@ def test_validate_real_email_checks_dns_mx_and_reserved_domains(monkeypatch):
         email_validation.validate_real_email("User.Name@gmail.com", check_dns=True)
         == "user.name@gmail.com"
     )
+
+
+def test_owner_only_delete_group_cleans_up_all_records(client, db_session_factory):
+    _, h_owner = register_and_login(client, "del-owner@example.com", "Owner")
+    _, h_member1 = register_and_login(client, "del-m1@example.com", "Member One")
+    _, h_member2 = register_and_login(client, "del-m2@example.com", "Member Two")
+    _, h_outsider = register_and_login(client, "del-out@example.com", "Outsider")
+
+    group = client.post(
+        "/api/v1/groups",
+        headers=h_owner,
+        json={"name": "Delete Me Group"},
+    ).json()
+    group_id = group["id"]
+    code = group["active_invite_code"]
+
+    assert client.post("/api/v1/groups/join", headers=h_member1, json={"code": code}).status_code == 200
+    assert client.post("/api/v1/groups/join", headers=h_member2, json={"code": code}).status_code == 200
+    assert client.post(f"/api/v1/groups/{group_id}/shuffle", headers=h_owner).status_code == 200
+
+    assign = client.get(f"/api/v1/groups/{group_id}/assignment/me", headers=h_owner).json()
+    assert (
+        client.post(
+            f"/api/v1/conversations/{assign['conversation_id']}/messages",
+            headers=h_owner,
+            json={"body": "Secret clue before deleting"},
+        ).status_code
+        == 201
+    )
+
+    # Outsider and non-owner member cannot delete
+    assert client.delete(f"/api/v1/groups/{group_id}", headers=h_outsider).status_code == 403
+    assert client.delete(f"/api/v1/groups/{group_id}", headers=h_member1).status_code == 403
+
+    # Owner deletes group cleanly
+    deleted = client.delete(f"/api/v1/groups/{group_id}", headers=h_owner)
+    assert deleted.status_code == 204
+    assert client.get(f"/api/v1/groups/{group_id}", headers=h_owner).status_code == 404
+
+    with db_session_factory() as db:
+        assert db.scalar(select(Group).where(Group.id == group_id)) is None
+        assert db.scalars(select(GroupMember).where(GroupMember.group_id == group_id)).all() == []
+        assert db.scalars(select(Invitation).where(Invitation.group_id == group_id)).all() == []
+        assert db.scalars(select(Assignment).where(Assignment.group_id == group_id)).all() == []
+        assert db.scalars(select(Conversation).where(Conversation.group_id == group_id)).all() == []
+        assert db.scalars(select(Message)).all() == []
+        assert db.scalars(select(Notification).where(Notification.group_id == group_id)).all() == []

@@ -89,6 +89,15 @@ def generate_invitation(
     return group_service.create_invitation(db, group_id, current_user, payload)
 
 
+@router.delete("/{group_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_group(
+    group_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    group_service.delete_group(db, group_id, current_user)
+
+
 @router.delete("/{group_id}/leave", status_code=status.HTTP_204_NO_CONTENT)
 def leave_group(
     group_id: str,
