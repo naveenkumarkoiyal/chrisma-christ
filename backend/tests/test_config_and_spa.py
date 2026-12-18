@@ -46,6 +46,9 @@ def test_serve_web_dist_serves_index_and_preserves_api_routes(tmp_path, monkeypa
             assert health.status_code == 200
             assert health.json()["status"] == "ok"
 
+            head_health = client.head("/health")
+            assert head_health.status_code == 200
+
             missing_api = client.get("/api/v1/does-not-exist")
             assert missing_api.status_code == 404
     finally:

@@ -44,7 +44,7 @@ def create_app(*, enable_rate_limit: bool = True) -> FastAPI:
     )
     app.add_middleware(RateLimitMiddleware, enabled=enable_rate_limit)
 
-    @app.get("/health", tags=["Health"])
+    @app.api_route("/health", methods=["GET", "HEAD"], tags=["Health"])
     def health_check():
         return {"status": "ok", "service": settings.app_name}
 

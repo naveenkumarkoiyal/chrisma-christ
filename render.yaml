@@ -7,6 +7,10 @@ services:
     dockerContext: .
     healthCheckPath: /health
     envVars:
+      - key: PORT
+        value: "10000"
+      - key: WEB_CONCURRENCY
+        value: "1"
       - key: APP_ENV
         value: production
       - key: DEBUG
@@ -22,7 +26,7 @@ services:
       - key: CORS_ORIGINS
         value: https://chrisma-christi.onrender.com
       - key: CORS_ORIGIN_REGEX
-        value: ^https://chrisma-christi[a-z0-9-]*\.onrender\.com$
+        value: ^https://chrisma-christ.*\.onrender\.com$
 
 databases:
   - name: chrisma-christi-db
