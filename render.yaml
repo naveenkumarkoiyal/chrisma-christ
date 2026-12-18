@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: chrisma-christi
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: SERVE_WEB_DIST
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: chrisma-christi-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://chrisma-christi.onrender.com
+      - key: CORS_ORIGIN_REGEX
+        value: ^https://chrisma-christi[a-z0-9-]*\.onrender\.com$
+
+databases:
+  - name: chrisma-christi-db
+    plan: free
+    databaseName: chrisma_christi
+    user: chrisma_christi

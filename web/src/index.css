@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-ivory-50 text-pine-950 font-sans;
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(212, 175, 55, 0.08), transparent 38%),
+      radial-gradient(circle at 88% 18%, rgba(185, 28, 28, 0.06), transparent 36%),
+      radial-gradient(circle at 50% 90%, rgba(15, 61, 46, 0.06), transparent 45%);
+  }
+  h1, h2, h3 {
+    @apply font-serif;
+  }
+}
+
+/* Festive candy-cane subtle ribbon strip */
+.bg-candy-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    #B91C1C 0px,
+    #B91C1C 8px,
+    #FFFDF9 8px,
+    #FFFDF9 16px,
+    #0F3D2E 16px,
+    #0F3D2E 24px,
+    #FFFDF9 24px,
+    #FFFDF9 32px
+  );
+}
+
+/* Snowfall animation with gentle horizontal drift and spin */
+@keyframes snowfall {
+  0% {
+    transform: translateY(-10vh) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(48vh) translateX(22px) rotate(160deg);
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(105vh) translateX(-14px) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+.animate-snowfall {
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Twinkling Christmas lights */
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle 2.2s ease-in-out infinite;
+}
+
+/* Gentle hanging ornament sway */
+@keyframes ornamentSway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+.animate-ornament-sway {
+  transform-origin: top center;
+  animation: ornamentSway 3.6s ease-in-out infinite;
+}
+
+/* Gift box festive wiggle */
+@keyframes giftWiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-6deg) scale(1.04); }
+  40% { transform: rotate(6deg) scale(1.06); }
+  60% { transform: rotate(-4deg) scale(1.04); }
+  80% { transform: rotate(4deg) scale(1.02); }
+}
+
+.animate-gift-wiggle {
+  animation: giftWiggle 1.4s ease-in-out infinite;
+}
+
+/* Orbiting carousel rotation for shuffle magic */
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbitCounterSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+.animate-orbit-slow {
+  animation: orbitSpin 7s linear infinite;
+}
+
+.animate-orbit-fast {
+  animation: orbitSpin 2.6s linear infinite;
+}
+
+.animate-counter-orbit-slow {
+  animation: orbitCounterSpin 7s linear infinite;
+}
+
+.animate-counter-orbit-fast {
+  animation: orbitCounterSpin 2.6s linear infinite;
+}
+
+/* Festive burst confetti particles */
+@keyframes confettiBurst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.1) rotate(var(--rot));
+  }
+}
+
+.animate-confetti-burst {
+  animation: confettiBurst 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Float glow pulse */
+@keyframes festivePulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.96); }
+  50% { opacity: 0.9; transform: scale(1.05); }
+}
+
+.animate-festive-pulse {
+  animation: festivePulse 2.8s ease-in-out infinite;
+}
+
+/* Smooth chat bubble entrance */
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-bubble-in {
+  animation: bubbleIn 0.22s ease-out both;
+}
+
+/* Card reveal pop */
+@keyframes revealPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(18px);
+  }
+  70% {
+    transform: scale(1.03) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-reveal-pop {
+  animation: revealPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

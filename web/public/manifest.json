@@ -1,0 +1,9 @@
+{
+  "name": "Chrisma Christi",
+  "short_name": "Chrisma Christi",
+  "description": "Keep the Giver a Mystery — Anonymous Christmas Gift Exchange",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0F3D2E",
+  "theme_color": "#0F3D2E"
+}
