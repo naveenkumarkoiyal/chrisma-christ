@@ -12,7 +12,8 @@ RUN npm run build
 FROM python:3.11-slim
 WORKDIR /app
 
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONUNBUFFERED=1 \
+    SERVE_WEB_DIST=true
 
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt

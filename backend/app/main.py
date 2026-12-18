@@ -50,7 +50,8 @@ def create_app(*, enable_rate_limit: bool = True) -> FastAPI:
 
     app.include_router(api_router, prefix=settings.api_v1_prefix)
 
-    if settings.serve_web_dist:
+    bundled_web_dist = (Path(__file__).resolve().parents[2] / "web_dist" / "index.html").is_file()
+    if settings.serve_web_dist or bundled_web_dist:
         dist_dir = _resolve_web_dist_dir(settings.web_dist_dir)
         if dist_dir is not None:
             @app.get("/{full_path:path}", include_in_schema=False)
